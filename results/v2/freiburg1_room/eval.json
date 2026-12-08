@@ -1,0 +1,25 @@
+{
+ "sequence": "rgbd_dataset_freiburg1_room",
+ "keyframes": 445,
+ "registered": 285,
+ "reg_rate": 0.6404494382022472,
+ "ate_rmse_m": 0.06669960792370835,
+ "ate_median_m": 0.04605800465184253,
+ "rot_rmse_deg": 6.569312041332982,
+ "scale": 0.25310873002756434,
+ "gt_path_len_m": 15.899743247445107,
+ "verdict": "FAIL",
+ "sfm": {
+  "sequence": "rgbd_dataset_freiburg1_room",
+  "keyframe_mode": "adaptive",
+  "keyframes": 445,
+  "pairs": 5204,
+  "loop_pairs": 809,
+  "models": 7,
+  "registered_largest": 285,
+  "registered_all_models": 517,
+  "points3D": 19054,
+  "mean_reproj_px": 1.1030459183924,
+  "seconds": 243.2
+ }
+}

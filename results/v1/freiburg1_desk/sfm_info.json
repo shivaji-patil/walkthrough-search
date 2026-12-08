@@ -1,0 +1,12 @@
+{
+ "sequence": "rgbd_dataset_freiburg1_desk",
+ "keyframes": 95,
+ "pairs": 1081,
+ "loop_pairs": 186,
+ "models": 1,
+ "registered_largest": 95,
+ "registered_all_models": 95,
+ "points3D": 10011,
+ "mean_reproj_px": 0.9751483515409414,
+ "seconds": 45.6
+}

@@ -1,0 +1,24 @@
+{
+ "sequence": "rgbd_dataset_freiburg1_desk",
+ "keyframes": 95,
+ "registered": 95,
+ "reg_rate": 1.0,
+ "ate_rmse_m": 0.02301153625363323,
+ "ate_median_m": 0.018293038490489136,
+ "rot_rmse_deg": 2.4338705684868196,
+ "scale": 0.23716470337339085,
+ "gt_path_len_m": 9.335591392493926,
+ "verdict": "PASS",
+ "sfm": {
+  "sequence": "rgbd_dataset_freiburg1_desk",
+  "keyframes": 95,
+  "pairs": 1081,
+  "loop_pairs": 186,
+  "models": 1,
+  "registered_largest": 95,
+  "registered_all_models": 95,
+  "points3D": 10011,
+  "mean_reproj_px": 0.9751483515409414,
+  "seconds": 45.6
+ }
+}

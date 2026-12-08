@@ -1,0 +1,20 @@
+{
+ "rule": "hit = at least one of the top-5 frames shows the queried thing (eval/CRITERIA.md); judged by eye from results/v2/search/*.jpg",
+ "hits": 8,
+ "total": 12,
+ "per_query": {
+  "a computer monitor on a desk": [true, "all 5 frames, fr2_xyz desk"],
+  "a keyboard": [true, "all 5 frames, fr2_xyz desk"],
+  "a chair": [true, "blue office chair, fr1_room"],
+  "a teddy bear": [true, "bear in fr3_long_office and fr1_room"],
+  "a plant": [true, "potted plant, fr2_xyz"],
+  "a poster on the wall": [true, "posters, fr1_room"],
+  "a coffee mug": [true, "white mug beside the keyboard, fr2_xyz; cup in fr3"],
+  "a whiteboard": [true, "whiteboard, fr1_room"],
+  "a bookshelf": [false, "returns a low cabinet and desks; the shelves visible in fr1_room were not retrieved"],
+  "a cardboard box": [false, "returns the white cabinet in fr3_long_office"],
+  "a door": [false, "returns white sliding-door cabinets in fr1_room"],
+  "a white wall": [false, "returns the same white cabinets: plain white surfaces are confused"]
+ },
+ "notes": "Top-5 lists are often near-duplicate neighbouring frames; temporal non-maximum suppression would diversify them."
+}

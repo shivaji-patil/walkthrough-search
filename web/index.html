@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Walkthrough Search</title>
+<meta name="claude:search" content="An interactive 3D viewer for indoor walkthrough reconstructions: a sparse point cloud, the recovered camera path against ground truth, and a text search box that finds video frames and marks where they were taken. Below it sit evaluation tables for camera-path error, failure by image quality, and model speed. Resembles a SLAM debugging tool or a structure-from-motion report.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an engineering report a hiring reviewer can poke at
+   IDEA a newspaper graphics desk page about one reconstruction, with the 3D scene as its main chart
+   PICTURE the live 3D viewer: points, ground-truth path, SfM path, search hits as claret pins
+   COLOUR pale pink ground, ink, teal for the estimated path, claret for hits and failures; dark stage for the 3D
+   TYPE Libre Franklin 800 for headings, Libre Franklin for text
+   LAYOUT finding + figures across the top; viewer wide with search panel right; tables below. Phone: title, viewer, search */
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--ink:light-dark(#1a1817,#f6e9e4);--mute:light-dark(#5e534f,#b9a9a3);--rule:light-dark(#e8b9ac,#4a3a34);--teal:light-dark(#0d7680,#3fb6c0);--claret:light-dark(#990f3d,#ff5c8a);--panel:light-dark(#fff3ef,#261d19);--stage:#141110}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,44px);padding-inline:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-weight:800;font-size:clamp(32px,4.4vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}
+h2{font-weight:800;font-size:clamp(22px,2.4vw,28px);line-height:1.15;letter-spacing:-.01em;margin:0 0 10px;text-wrap:balance}
+p{margin:0 0 12px;max-width:70ch}
+a{color:var(--teal)}
+.lede{font-size:17px;color:var(--ink)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));border-top:2px solid var(--ink);margin-top:16px}
+.figs div{padding:10px 12px 4px 0;border-right:1px solid var(--rule)}
+.figs b{display:block;font-size:clamp(26px,3vw,36px);font-weight:800;line-height:1.1;white-space:nowrap}
+.figs span{font-size:14px;color:var(--mute)}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;margin-top:20px}
+.stagebox{display:flex;flex-direction:column;gap:8px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tabs button,.chips button,.tog{font:inherit;font-size:14px;min-height:40px;padding:6px 12px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);border-radius:20px;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.fig{position:relative;min-height:clamp(360px,58vh,620px);background:var(--stage);border-radius:6px;overflow:hidden}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.legend{position:absolute;left:12px;bottom:10px;color:#e9dcd6;font-size:13px;display:flex;flex-wrap:wrap;gap:4px 14px;pointer-events:none}
+.legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px}
+.status{position:absolute;right:12px;top:10px;color:#e9dcd6;font-size:13px;text-align:right;max-width:60%}
+.side{display:flex;flex-direction:column;gap:10px}
+.side input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--ink);border-radius:6px;background:var(--panel);color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:34px;padding:4px 10px;font-size:13px}
+.note{font-size:13px;color:var(--mute);margin:0}
+.hits{display:flex;flex-direction:column;gap:6px;max-height:330px;overflow:auto}
+.hit{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;align-items:center;padding:6px;border:1px solid var(--rule);border-radius:6px;background:var(--panel);cursor:pointer;text-align:left;font:inherit;color:inherit}
+.hit[aria-current=true]{border-color:var(--claret);box-shadow:inset 3px 0 0 var(--claret)}
+.hit img{width:96px;height:72px;object-fit:cover;border-radius:3px;display:block}
+.hit small{display:block;color:var(--mute);font-size:13px;line-height:1.35}
+.hit b{font-size:14px}
+.preview img{width:100%;max-height:200px;object-fit:cover;border-radius:6px;display:block}
+.preview p{font-size:13px;color:var(--mute);margin:6px 0 0}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}
+th{font-weight:600;border-bottom:2px solid var(--ink)}
+th:first-child,td:first-child{text-align:left}
+.v-PASS{color:var(--teal);font-weight:800}.v-FAIL{color:var(--claret);font-weight:800}.v-DEGRADED{font-weight:800}
+.bar{height:10px;background:var(--teal);border-radius:2px}
+code{overflow-wrap:anywhere;font-size:14px}
+footer{border-top:2px solid var(--ink);font-size:14px;color:var(--mute)}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.figs div{border-right:0}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1 id="finding">Walkthrough Search: indoor camera paths from video, and search by description</h1>
+<p class="lede" id="lede">Structure-from-motion on TUM RGB-D indoor walkthroughs, scored against motion-capture ground truth with a pass/fail rule committed before the first run. The same CLIP index that finds loop closures also answers text queries and pins each hit to where it was taken.</p>
+<div class="figs" id="figs"></div>
+<div class="app">
+  <div class="stagebox">
+    <div class="tabs" id="tabs" role="group" aria-label="Sequence"></div>
+    <div class="fig" id="stage"><canvas id="cv"></canvas>
+      <div class="status" id="status">Loading…</div>
+      <div class="legend"><span><i style="background:#9b918d"></i>ground truth</span><span><i style="background:#3fb6c0"></i>SfM path (Sim3-aligned)</span><span><i style="background:#ff5c8a"></i>search hits</span><span>drag to orbit · scroll to zoom</span></div>
+    </div>
+    <div class="chips"><button class="tog" id="errtog" aria-pressed="false">Colour path by error</button><button class="tog" id="resetv">Reset view</button></div>
+  </div>
+  <aside class="side">
+    <label for="q"><b>Search every frame</b></label>
+    <input id="q" type="search" placeholder="e.g. a teddy bear" autocomplete="off">
+    <p class="note" id="qnote">Loading the text model…</p>
+    <div class="chips" id="chips"></div>
+    <div class="hits" id="hits"></div>
+    <div class="preview" id="preview"></div>
+  </aside>
+</div>
+</div></header>
+
+<section class="band"><div class="wrap">
+  <div>
+    <h2 id="evalh">Camera path accuracy, v2 against the v1 baseline</h2>
+    <p>Rule, fixed in advance: PASS needs ≥90% of keyframes in the largest model and ATE RMSE ≤5 cm after a similarity alignment; DEGRADED ≥70% and ≤15 cm. A model that splits in two counts the smaller part as lost.</p>
+    <div class="scroll"><table id="evalt"></table></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap grid2">
+  <div>
+    <h2 id="brh">Where SfM loses frames</h2>
+    <p>Keyframes from all sequences, split into thirds by sharpness and by texture (FAST corners). The claim "blur and blank surfaces hurt" is only accepted if the worst third is worse on both registration and error.</p>
+    <div class="scroll"><table id="brt"></table></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap grid2">
+  <div>
+    <h2 id="edgeh">Indexing speed on the edge</h2>
+    <p>CLIP ViT-B/32 image encoder at batch 1. Budget: ≤50 ms per frame, and quantised models must keep cosine ≥0.98 to fp32 on real keyframes.</p>
+    <div class="scroll"><table id="edget"></table></div>
+  </div>
+  <div>
+    <h2>Method and limits</h2>
+    <p>v2 picks keyframes by image motion: a new one when tracked corners move more than 30 px, fewer than 70% survive, or 0.5 s passes. v1 used a fixed 0.2 s clock and split the fast fr1 sequences into pieces; it is shown beside v2, scored by the same rule. COLMAP incremental SfM (pycolmap) with the published intrinsics held fixed; pairs are a 10-frame sequential window plus CLIP look-alikes more than 30 keyframes apart, as loop-closure candidates.</p>
+    <p><b>Calibration finding.</b> TUM's published fr1 model has k3 = 1.16. In COLMAP's FULL_OPENCV it registered 0 of 95 frames; the 4-term OPENCV model registered 95 of 95.</p>
+    <p><b>Limits.</b> Public benchmark data, offline batch SfM, not a real-time SLAM system. Monocular, so scale comes from the alignment, not the method. Search hit rate is judged by eye on a fixed query list.</p>
+  </div>
+</div></section>
+<footer class="band"><div class="wrap"><p>Data: TUM RGB-D benchmark (Sturm et al., IROS 2012). Model: OpenAI CLIP ViT-B/32. Code, criteria and full logs are in the repository.</p></div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const short = s => s.replace('freiburg', 'fr');
+const st = { idx:null, scenes:{}, embs:{}, cur:null, hits:[], sel:null, errMode:false };
+const f16 = new Float32Array(1), u32 = new Uint32Array(f16.buffer);
+function half(h){const s=(h&0x8000)<<16,e=(h>>10)&0x1f,m=h&0x3ff;if(e===0){return (s?-1:1)*m*2**-24}if(e===31)return m?NaN:(s?-Infinity:Infinity);u32[0]=s|((e+112)<<23)|(m<<13);return f16[0]}
+
+// ---------- 3D stage
+const cv = $('#cv'), stage = $('#stage');
+let R3 = null;
+function initThree(){
+  if(!window.THREE){ $('#status').textContent='3D library did not load.'; return; }
+  const renderer = new THREE.WebGLRenderer({canvas:cv, antialias:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(0x141110);
+  const cam = new THREE.PerspectiveCamera(55,1,0.01,200);
+  const ctl = new THREE.OrbitControls(cam, cv); ctl.enableDamping = true;
+  const world = new THREE.Group(); scene.add(world);
+  R3 = {renderer, scene, cam, ctl, world, layers:{}};
+  const size = () => { const w=stage.clientWidth,h=stage.clientHeight; renderer.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix(); };
+  const ro = new ResizeObserver(size); ro.observe(stage); size();
+  const loop = () => { ctl.update(); renderer.render(scene,cam); requestAnimationFrame(loop); }; loop();
+}
+function clearLayer(k){ const o=R3.layers[k]; if(o){ R3.world.remove(o); o.traverse(x=>{x.geometry&&x.geometry.dispose();x.material&&x.material.dispose()}); delete R3.layers[k]; } }
+function line(pts, color){ const g=new THREE.BufferGeometry().setFromPoints(pts.map(p=>new THREE.Vector3(...p))); return new THREE.Line(g,new THREE.LineBasicMaterial({color})); }
+function errColor(e){ const t=Math.min(1,(e??0)/10); return new THREE.Color().setHSL(0.5-0.5*t,0.75,0.55); }
+
+async function showSeq(seq){
+  st.cur = seq;
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.s===seq));
+  const sc = await getScene(seq);
+  if(!R3) return;
+  ['pts','gt','est','up'].forEach(clearLayer);
+  const fr = sc.frames;
+  // orient: average camera "up" (-y of camera) becomes +Y
+  const up = new THREE.Vector3(); fr.forEach(f=>{ if(f.R) up.add(new THREE.Vector3(-f.R[1],-f.R[4],-f.R[7])); });
+  if(up.lengthSq()>0) R3.world.quaternion.setFromUnitVectors(up.normalize(), new THREE.Vector3(0,1,0));
+  if(sc.pts){ const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(sc.pts.xyz,3)); g.setAttribute('color',new THREE.BufferAttribute(sc.pts.rgb,3,true));
+    R3.layers.pts = new THREE.Points(g,new THREE.PointsMaterial({size:0.012,vertexColors:true})); R3.world.add(R3.layers.pts); }
+  const gt = fr.filter(f=>f.gt).map(f=>f.gt); R3.layers.gt = line(gt,0x9b918d); R3.world.add(R3.layers.gt);
+  drawEst();
+  const ev = st.idx.sequences.find(s=>s.seq===seq);
+  $('#status').textContent = `${short(seq)}: ${ev.verdict}, ${ev.registered}/${ev.keyframes} frames, ATE ${ev.ate_cm??'n/a'} cm`;
+  resetView(); drawHits();
+}
+function drawEst(){
+  clearLayer('est'); const sc=st.scenes[st.cur]; const reg=sc.frames.filter(f=>f.p);
+  if(reg.length<2) return;
+  const g=new THREE.BufferGeometry().setFromPoints(reg.map(f=>new THREE.Vector3(...f.p)));
+  if(st.errMode){ const c=new Float32Array(reg.length*3); reg.forEach((f,i)=>errColor(f.e).toArray(c,i*3)); g.setAttribute('color',new THREE.BufferAttribute(c,3)); }
+  R3.layers.est = new THREE.Line(g,new THREE.LineBasicMaterial(st.errMode?{vertexColors:true}:{color:0x3fb6c0})); R3.world.add(R3.layers.est);
+}
+function resetView(){
+  if(!R3) return; const box=new THREE.Box3().setFromObject(R3.layers.gt); box.applyMatrix4(R3.world.matrixWorld);
+  const c=box.getCenter(new THREE.Vector3()), r=Math.max(box.getSize(new THREE.Vector3()).length(),1);
+  R3.ctl.target.copy(c); R3.cam.position.set(c.x+r*0.5,c.y+r*0.7,c.z+r*0.8); R3.ctl.update();
+}
+function frustum(f, color, s){
+  const R=f.R, p=new THREE.Vector3(...f.p), ax=i=>new THREE.Vector3(R[i],R[3+i],R[6+i]);
+  const x=ax(0).multiplyScalar(s*0.66), y=ax(1).multiplyScalar(s*0.5), z=ax(2).multiplyScalar(s);
+  const c=[[1,1],[1,-1],[-1,-1],[-1,1]].map(([a,b])=>p.clone().add(z).add(x.clone().multiplyScalar(a)).add(y.clone().multiplyScalar(b)));
+  const seg=[p,c[0],p,c[1],p,c[2],p,c[3],c[0],c[1],c[1],c[2],c[2],c[3],c[3],c[0]];
+  return new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(seg),new THREE.LineBasicMaterial({color}));
+}
+function drawHits(){
+  if(!R3) return; clearLayer('hits'); const grp=new THREE.Group();
+  st.hits.filter(h=>h.seq===st.cur).forEach(h=>{ const f=st.scenes[h.seq].frames[h.i]; if(!f.p) return;
+    const sel = st.sel && st.sel.seq===h.seq && st.sel.i===h.i;
+    grp.add(frustum(f, sel?0xffffff:0xff5c8a, sel?0.25:0.15)); });
+  R3.layers.hits=grp; R3.world.add(grp);
+}
+
+// ---------- data
+async function getScene(seq){
+  if(st.scenes[seq]) return st.scenes[seq];
+  const sc = await (await fetch(`data/${seq}/scene.json`)).json();
+  if(sc.n_points){ const b=await (await fetch(`data/${seq}/points.bin`)).arrayBuffer(); const n=sc.n_points;
+    sc.pts={xyz:new Float32Array(b,0,n*3), rgb:new Uint8Array(b,n*12,n*3)}; }
+  return st.scenes[seq]=sc;
+}
+async function getEmb(seq){
+  if(st.embs[seq]) return st.embs[seq];
+  const u=new Uint16Array(await (await fetch(`data/${seq}/emb.bin`)).arrayBuffer()); const v=new Float32Array(u.length);
+  for(let i=0;i<u.length;i++) v[i]=half(u[i]); return st.embs[seq]=v;
+}
+
+// ---------- search
+let textModel = null;
+async function loadTextModel(){
+  try{
+    const T = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.1');
+    const id='Xenova/clip-vit-base-patch32';
+    const [tok, model] = await Promise.all([T.AutoTokenizer.from_pretrained(id), T.CLIPTextModelWithProjection.from_pretrained(id)]);
+    textModel = async q => { const o = await model(tok([q],{padding:true,truncation:true})); return Float32Array.from(o.text_embeds.data); };
+    $('#qnote').textContent='Type anything. Text is embedded in your browser with CLIP ViT-B/32.';
+  }catch(e){
+    $('#qnote').textContent='The text model could not be downloaded here, so search uses the precomputed queries below. Typing picks the closest one by words.';
+  }
+}
+function norm(v){ let s=0; for(const x of v) s+=x*x; s=Math.sqrt(s)||1; return v.map(x=>x/s); }
+async function runQuery(q){
+  q=q.trim(); if(!q) return;
+  let v=null, used=q;
+  if(textModel){ v=norm(await textModel(q)); }
+  else { const words=q.toLowerCase().split(/\W+/).filter(Boolean);
+    const best=st.idx.queries.map(p=>({p,s:words.filter(w=>p.q.includes(w)).length})).sort((a,b)=>b.s-a.s)[0];
+    if(!best||best.s===0){ $('#hits').textContent='No precomputed query matches those words. Try one of the suggestions.'; return; }
+    v=best.p.v; used=best.p.q; }
+  const all=[];
+  for(const s of st.idx.sequences){ const E=await getEmb(s.seq), n=E.length/512;
+    for(let i=0;i<n;i++){ let d=0; for(let j=0;j<512;j++) d+=E[i*512+j]*v[j]; all.push({seq:s.seq,i,score:d}); } }
+  all.sort((a,b)=>b.score-a.score); st.hits=all.slice(0,8);
+  await Promise.all([...new Set(st.hits.map(h=>h.seq))].map(getScene));
+  renderHits(used); pick(st.hits[0]);
+}
+function renderHits(used){
+  $('#hits').innerHTML = (used? `<p class="note">Results for “${esc(used)}”</p>`:'') + st.hits.map((h,k)=>{ const f=st.scenes[h.seq].frames[h.i];
+    return `<button class="hit" data-k="${k}"><img alt="" loading="lazy" src="data/${esc(h.seq)}/t/${h.i}.jpg"><span><b>${esc(short(h.seq))} · ${f.t.toFixed(1)} s</b><small>score ${h.score.toFixed(3)}${f.p?` · at (${f.p.map(x=>x.toFixed(2)).join(', ')}) m`:' · frame not registered'}</small></span></button>`; }).join('');
+  document.querySelectorAll('.hit').forEach(b=>b.onclick=()=>pick(st.hits[+b.dataset.k]));
+}
+async function pick(h){
+  if(!h) return; st.sel=h;
+  document.querySelectorAll('.hit').forEach(b=>b.setAttribute('aria-current', st.hits[+b.dataset.k]===h));
+  if(st.cur!==h.seq) await showSeq(h.seq); else drawHits();
+  const f=st.scenes[h.seq].frames[h.i];
+  $('#preview').innerHTML=`<img alt="Matched frame" src="data/${esc(h.seq)}/t/${h.i}.jpg"><p>${esc(short(h.seq))}, ${f.t.toFixed(1)} s, frame ${esc(f.n)}${f.e!=null?` · position error vs ground truth ${f.e.toFixed(1)} cm`:''}</p>`;
+  if(R3 && f.p){ const p=new THREE.Vector3(...f.p).applyMatrix4(R3.world.matrixWorld); const d=R3.cam.position.clone().sub(R3.ctl.target);
+    R3.ctl.target.copy(p); R3.cam.position.copy(p.clone().add(d.setLength(Math.min(d.length(),2.2)))); }
+}
+
+// ---------- tables
+function fmt(v,d=1,u=''){ return v==null?'n/a':v.toFixed(d)+u; }
+function tables(){
+  const S=st.idx.sequences, pass=S.filter(s=>s.verdict==='PASS').length;
+  const ates=S.filter(s=>s.ate_cm!=null).map(s=>s.ate_cm).sort((a,b)=>a-b), med=ates[Math.floor(ates.length/2)];
+  const reg=S.reduce((a,s)=>a+s.registered,0), kf=S.reduce((a,s)=>a+s.keyframes,0);
+  $('#finding').textContent=`${pass} of ${S.length} indoor walkthroughs pass a camera-path rule fixed before the first run`;
+  const B=st.idx.bench, fast=B&&B.rows.filter(r=>r.pass).sort((a,b)=>a.median_ms-b.median_ms)[0], cpu=B&&B.rows.find(r=>r.backend==='ORT CPU fp32');
+  const J=st.idx.search_judged;
+  $('#figs').innerHTML=[[fmt(med,1,' cm'),'median ATE RMSE'],[`${Math.round(100*reg/kf)}%`,`of ${kf} keyframes registered`],
+    J?[`${J.hits}/${J.total}`,'queries with a correct top-5 hit']:null,
+    fast?[fmt(fast.median_ms,1,' ms'),`per frame, ${fast.backend}`]:null, cpu?[fmt(cpu.median_ms,0,' ms'),'per frame, CPU fp32']:null]
+    .filter(Boolean).map(([b,s])=>`<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+  const BL=st.idx.baseline||{};
+  $('#evalt').innerHTML='<tr><th>Sequence</th><th>Registered</th><th>ATE RMSE</th><th>Rot.</th><th>Path</th><th>Verdict</th><th>v1: fixed 0.2 s</th></tr>'+S.map(s=>{ const b=BL[s.seq];
+    return `<tr><td>${esc(short(s.seq))}</td><td>${s.registered}/${s.keyframes}</td><td>${fmt(s.ate_cm,1,' cm')}</td><td>${fmt(s.rot_deg,1,'°')}</td><td>${fmt(s.path_m,1,' m')}</td><td class="v-${esc(s.verdict)}">${esc(s.verdict)}</td><td>${b?`<span class="v-${esc(b.verdict)}">${esc(b.verdict)}</span> ${b.registered}/${b.keyframes}, ${fmt(b.ate_cm,1,' cm')}`:'–'}</td></tr>`; }).join('');
+  const BR=st.idx.breakdown;
+  if(BR){ const lab={blur:'Sharpness',texture:'Texture'};
+    $('#brt').innerHTML='<tr><th>Third</th><th>Frames</th><th>Registered</th><th>Median error</th></tr>'+Object.entries(BR.rows).map(([k,rows])=>
+      `<tr><td colspan="4" style="text-align:left"><b>${lab[k]}</b> · claim ${BR.supported[k]?'<span class="v-PASS">supported</span>':'<span class="v-FAIL">not supported</span>'}</td></tr>`+
+      rows.map(r=>`<tr><td>${esc(r.bin)}</td><td>${r.n}</td><td>${fmt(100*r.reg_rate,0,'%')}</td><td>${fmt(r.median_err_cm,1,' cm')}</td></tr>`).join('')).join(''); }
+  if(B){ $('#edget').innerHTML='<tr><th>Backend</th><th>Median</th><th>Min cos</th><th>Budget</th></tr>'+B.rows.map(r=>
+    `<tr><td>${esc(r.backend)}</td><td>${fmt(r.median_ms,1,' ms')}</td><td>${r.min_cos.toFixed(4)}</td><td class="v-${r.pass?'PASS':'FAIL'}">${r.pass?'PASS':'FAIL'}</td></tr>`).join('');
+    $('#edgeh').textContent=`Indexing speed: ${B.env.gpu||'CPU'}`; }
+  else $('#edget').innerHTML='<tr><td>Benchmark not run yet.</td></tr>';
+}
+
+async function start(){
+  st.idx = await (await fetch('data/index.json')).json();
+  tables(); initThree();
+  $('#tabs').innerHTML=st.idx.sequences.map(s=>`<button data-s="${esc(s.seq)}" aria-pressed="false">${esc(short(s.seq))} <span class="v-${esc(s.verdict)}">${esc(s.verdict)}</span></button>`).join('');
+  document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>showSeq(b.dataset.s));
+  $('#chips').innerHTML=st.idx.queries.slice(0,st.idx.fixed_queries).map(q=>`<button>${esc(q.q)}</button>`).join('');
+  document.querySelectorAll('#chips button').forEach(b=>b.onclick=()=>{ $('#q').value=b.textContent; runQuery(b.textContent); });
+  $('#q').addEventListener('keydown',e=>{ if(e.key==='Enter') runQuery(e.target.value); });
+  $('#errtog').onclick=e=>{ st.errMode=!st.errMode; e.target.setAttribute('aria-pressed',st.errMode); e.target.textContent=st.errMode?'Error colour: teal 0 cm → red 10 cm':'Colour path by error'; drawEst(); };
+  $('#resetv').onclick=resetView;
+  const first = st.idx.sequences.find(s=>s.seq.includes('long_office')) || st.idx.sequences[0];
+  await showSeq(first.seq);
+  loadTextModel();
+  $('#q').value='a teddy bear'; runQuery('a teddy bear');
+}
+start().catch(e=>{ $('#status').textContent='Could not load data: '+e.message; });
+}
+</script>
+</body>
+</html>

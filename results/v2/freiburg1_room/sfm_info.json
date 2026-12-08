@@ -1,0 +1,13 @@
+{
+ "sequence": "rgbd_dataset_freiburg1_room",
+ "keyframe_mode": "adaptive",
+ "keyframes": 445,
+ "pairs": 5204,
+ "loop_pairs": 809,
+ "models": 7,
+ "registered_largest": 285,
+ "registered_all_models": 517,
+ "points3D": 19054,
+ "mean_reproj_px": 1.1030459183924,
+ "seconds": 243.2
+}

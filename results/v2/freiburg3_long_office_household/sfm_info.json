@@ -1,0 +1,13 @@
+{
+ "sequence": "rgbd_dataset_freiburg3_long_office_household",
+ "keyframe_mode": "adaptive",
+ "keyframes": 256,
+ "pairs": 2741,
+ "loop_pairs": 236,
+ "models": 1,
+ "registered_largest": 256,
+ "registered_all_models": 256,
+ "points3D": 26980,
+ "mean_reproj_px": 0.7347046818343627,
+ "seconds": 102.9
+}

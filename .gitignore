@@ -1,5 +1,9 @@
 .venv/
 data/
-results/**/database.db
 __pycache__/
 *.onnx
+*.db
+results/**/sparse_all/
+results/**/sparse/
+results/**/log_*.txt
+results/**/pairs.txt

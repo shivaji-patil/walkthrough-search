@@ -1,0 +1,66 @@
+{
+ "env": {
+  "cpu": "x86_64",
+  "threads": 10,
+  "gpu": "NVIDIA GeForce GTX 1080 Ti",
+  "ort": "1.22.0"
+ },
+ "rows": [
+  {
+   "backend": "PyTorch GPU fp32",
+   "median_ms": 5.848618500749581,
+   "p90_ms": 5.864014805410989,
+   "min_cos": 0.9999998807907104,
+   "size_mb": null,
+   "pass": true
+  },
+  {
+   "backend": "PyTorch GPU fp16",
+   "median_ms": 5.4244810016825795,
+   "p90_ms": 5.771564396854956,
+   "min_cos": 0.9999943971633911,
+   "size_mb": null,
+   "pass": true
+  },
+  {
+   "backend": "ORT GPU fp32",
+   "median_ms": 4.077542500454001,
+   "p90_ms": 4.112792797968723,
+   "min_cos": 0.9999998211860657,
+   "size_mb": 335.3,
+   "pass": true
+  },
+  {
+   "backend": "ORT GPU fp16",
+   "median_ms": 4.8081900022225454,
+   "p90_ms": 4.853241695673205,
+   "min_cos": 0.9998849034309387,
+   "size_mb": 167.7,
+   "pass": true
+  },
+  {
+   "backend": "ORT CPU fp32",
+   "median_ms": 19.679462995554786,
+   "p90_ms": 19.817261387652252,
+   "min_cos": 0.9999998807907104,
+   "size_mb": 335.3,
+   "pass": true
+  },
+  {
+   "backend": "ORT CPU int8",
+   "median_ms": 11.37514499714598,
+   "p90_ms": 14.86564049118897,
+   "min_cos": 0.959440290927887,
+   "size_mb": 91.3,
+   "pass": false
+  },
+  {
+   "backend": "ORT CPU fp32 1 thread",
+   "median_ms": 74.05172500148183,
+   "p90_ms": 75.37345670280047,
+   "min_cos": 0.9999998807907104,
+   "size_mb": 335.3,
+   "pass": false
+  }
+ ]
+}
