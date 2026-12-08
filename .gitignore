@@ -1,0 +1,5 @@
+.venv/
+data/
+results/**/database.db
+__pycache__/
+*.onnx
