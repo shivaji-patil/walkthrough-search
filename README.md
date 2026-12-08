@@ -139,8 +139,9 @@ Runtime on a 20-thread CPU with a GTX 1080 Ti: about 20 minutes for v2 and about
 * Public benchmark sequences, not construction-site captures. Offline batch SfM, not real-time
   SLAM or VIO.
 * Monocular, so metric scale comes from the evaluation's alignment, not from the method.
-* The TUM data came from a Hugging Face mirror, because the official server was too slow; frame
-  and ground-truth counts match the official `rgb.txt` files. The fr3 structure/texture
+* The TUM data came from a Hugging Face mirror (`voviktyl/TUM_RGBD-SLAM`), because the official
+  server was too slow. Every frame listed in each sequence's `rgb.txt` is present; the files were
+  not checked byte for byte against the official archives. The fr3 structure/texture
   sequences were not on the mirror, so the failure breakdown uses per-frame image scores instead.
 * The search hit rate is judged by one person on 12 queries.
 
