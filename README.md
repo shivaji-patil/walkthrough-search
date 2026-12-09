@@ -4,7 +4,7 @@ Turn a handheld indoor walkthrough video into a camera path and a sparse 3D map,
 against ground truth with a pass/fail rule fixed in advance, and search every frame by text
 ("a whiteboard") to see *where* in the building it was taken.
 
-**Viewer:** `web/index.html`. It's a static page: serve the `web/` folder and open it.
+**Live viewer:** <https://shivaji-patil.github.io/walkthrough-search/>. Drag to orbit, type a description to search. (Locally: serve the `web/` folder.)
 
 ![trajectories](results/v2/trajectories.png)
 
