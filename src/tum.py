@@ -10,10 +10,11 @@ import numpy as np
 
 # Published calibration (https://cvg.cit.tum.de/data/datasets/rgbd-dataset/file_formats).
 # fr1 images are distorted; fr3 images are already undistorted by the sensor driver.
-# FINDING: the published 5-term model (k3 = 1.1633 for fr1) put into COLMAP's FULL_OPENCV
-# registers 0/95 fr1_desk keyframes: the large k3 makes COLMAP's iterative undistortion
-# misbehave, so every initial pair is rejected. Dropping k3 (OPENCV: k1 k2 p1 p2) registers 95/95.
-# See README "Calibration finding".
+# FINDING: the published 5-term model (k3 = 1.1633 for fr1) in COLMAP's FULL_OPENCV registers
+# 0/95 fr1_desk keyframes, because COLMAP rejects cameras with a distortion parameter above
+# max_extra_param (default 1.0). Dropping k3 (OPENCV: k1 k2 p1 p2) registers 95/95 at 2.4 cm;
+# keeping k3 with the limit raised to 2.0 registers 95/95 at 1.5 cm (checks/calib_k3.py).
+# v1 and v2 use the 4-term model below. See README "Calibration finding".
 CAMERAS = {
     "freiburg1": ("OPENCV",  # fx fy cx cy k1 k2 p1 p2   (published k3 = 1.1633 dropped)
                   [517.3, 516.5, 318.6, 255.3, 0.2624, -0.9531, -0.0054, 0.0026]),
@@ -55,7 +56,9 @@ def adaptive_times(seq_dir: Path, rgb: list[tuple[float, str]], max_flow_px: flo
 
     Corners from the last keyframe are tracked frame to frame with pyramidal Lucas-Kanade.
     A new keyframe is taken when their median displacement exceeds `max_flow_px`, when fewer
-    than `min_tracked` of them survive, or after `max_gap_s` seconds. Fast motion therefore
+    than `min_tracked` of the corners tracked into the previous frame survive into this one
+    (a frame-to-frame rate, not relative to the keyframe), when fewer than 20 corners are
+    left, or after `max_gap_s` seconds. Fast motion therefore
     gets dense keyframes and slow motion sparse ones, instead of a fixed clock.
     """
     lk = dict(winSize=(21, 21), maxLevel=3, criteria=(cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 30, 0.01))

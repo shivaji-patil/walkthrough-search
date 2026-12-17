@@ -112,8 +112,9 @@ def main() -> None:
            "gpu": torch.cuda.get_device_name(0) if torch.cuda.is_available() else None, "ort": ort.__version__}
     (OUT / "bench.json").write_text(json.dumps({"env": env, "rows": rows}, indent=1))
     L = [f"# Edge speed: CLIP ViT-B/32 image encoder, batch 1, 224x224", "",
-         f"GPU: {env['gpu']} | CPU threads: {env['threads']} | ONNX Runtime {env['ort']}", "",
-         f"Budget: <= {BUDGET_MS:.0f} ms/frame and min cosine to fp32 >= {MIN_COS} on 64 real keyframes.", "",
+         f"GPU: {env['gpu']} | CPU threads: {env['threads']} (PyTorch; ONNX Runtime default = physical cores) | ONNX Runtime {env['ort']}", "",
+         f"Budget: <= {BUDGET_MS:.0f} ms/frame and min cosine to fp32 >= {MIN_COS}. Times: warm median of the encoder on preprocessed input, batch 1. "
+         "Cosine: 64 frames evenly spaced over all RGB frames, ORT in batches of 16 (batch-1 recheck on keyframes: checks/edge_checks.json).", "",
          "| Backend | Median | p90 | Min cosine vs fp32 | Model size | Pass |", "|---|---|---|---|---|---|"]
     for r in rows:
         L.append(f"| {r['backend']} | {r['median_ms']:.1f} ms | {r['p90_ms']:.1f} ms | {r['min_cos']:.4f} "

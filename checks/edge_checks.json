@@ -1,0 +1,102 @@
+{
+ "frames": [
+  "freiburg1_desk/rgb/1305031452.791720.png",
+  "freiburg1_desk/rgb/1305031454.527700.png",
+  "freiburg1_desk/rgb/1305031458.459637.png",
+  "freiburg1_desk/rgb/1305031460.459620.png",
+  "freiburg1_desk/rgb/1305031463.527670.png",
+  "freiburg1_desk/rgb/1305031465.827996.png",
+  "freiburg1_desk/rgb/1305031469.427651.png",
+  "freiburg1_desk/rgb/1305031472.495626.png",
+  "freiburg1_desk2/rgb/1305031528.107513.png",
+  "freiburg1_desk2/rgb/1305031529.207466.png",
+  "freiburg1_desk2/rgb/1305031531.139581.png",
+  "freiburg1_desk2/rgb/1305031533.139514.png",
+  "freiburg1_desk2/rgb/1305031534.875499.png",
+  "freiburg1_desk2/rgb/1305031537.140656.png",
+  "freiburg1_desk2/rgb/1305031539.407846.png",
+  "freiburg1_desk2/rgb/1305031540.975401.png",
+  "freiburg1_desk2/rgb/1305031543.207464.png",
+  "freiburg1_desk2/rgb/1305031545.875537.png",
+  "freiburg1_room/rgb/1305031911.235651.png",
+  "freiburg1_room/rgb/1305031913.433081.png",
+  "freiburg1_room/rgb/1305031914.565001.png",
+  "freiburg1_room/rgb/1305031917.033155.png",
+  "freiburg1_room/rgb/1305031918.565018.png",
+  "freiburg1_room/rgb/1305031920.901037.png",
+  "freiburg1_room/rgb/1305031922.701355.png",
+  "freiburg1_room/rgb/1305031926.101106.png",
+  "freiburg1_room/rgb/1305031927.969176.png",
+  "freiburg1_room/rgb/1305031929.669287.png",
+  "freiburg1_room/rgb/1305031931.469079.png",
+  "freiburg1_room/rgb/1305031933.768934.png",
+  "freiburg1_room/rgb/1305031936.036965.png",
+  "freiburg1_room/rgb/1305031938.036945.png",
+  "freiburg1_room/rgb/1305031939.436845.png",
+  "freiburg1_room/rgb/1305031941.336734.png",
+  "freiburg1_room/rgb/1305031944.139656.png",
+  "freiburg1_room/rgb/1305031945.909177.png",
+  "freiburg1_room/rgb/1305031948.868835.png",
+  "freiburg1_room/rgb/1305031950.368911.png",
+  "freiburg1_room/rgb/1305031951.968839.png",
+  "freiburg1_room/rgb/1305031954.736939.png",
+  "freiburg2_xyz/rgb/1311867179.030916.png",
+  "freiburg2_xyz/rgb/1311867189.005216.png",
+  "freiburg2_xyz/rgb/1311867199.800056.png",
+  "freiburg2_xyz/rgb/1311867210.636787.png",
+  "freiburg2_xyz/rgb/1311867221.539675.png",
+  "freiburg2_xyz/rgb/1311867231.705921.png",
+  "freiburg2_xyz/rgb/1311867242.474794.png",
+  "freiburg2_xyz/rgb/1311867253.279395.png",
+  "freiburg2_xyz/rgb/1311867264.180145.png",
+  "freiburg2_xyz/rgb/1311867274.548944.png",
+  "freiburg2_xyz/rgb/1311867285.150212.png",
+  "freiburg3_long_office_household/rgb/1341847983.770707.png",
+  "freiburg3_long_office_household/rgb/1341847993.291547.png",
+  "freiburg3_long_office_household/rgb/1341848002.306708.png",
+  "freiburg3_long_office_household/rgb/1341848006.901756.png",
+  "freiburg3_long_office_household/rgb/1341848013.934871.png",
+  "freiburg3_long_office_household/rgb/1341848016.784104.png",
+  "freiburg3_long_office_household/rgb/1341848023.854825.png",
+  "freiburg3_long_office_household/rgb/1341848032.434730.png",
+  "freiburg3_long_office_household/rgb/1341848041.482801.png",
+  "freiburg3_long_office_household/rgb/1341848047.689728.png",
+  "freiburg3_long_office_household/rgb/1341848052.311125.png",
+  "freiburg3_long_office_household/rgb/1341848058.106790.png",
+  "freiburg3_long_office_household/rgb/1341848067.794813.png"
+ ],
+ "physical_cores": 10,
+ "onnx": {
+  "ORT CPU fp32, batch 1": {
+   "min_cos": 0.9999998807907104,
+   "median_cos": 1.0,
+   "frames_below_0.98": 0
+  },
+  "ORT CPU fp32, batch 16": {
+   "min_cos": 0.9999998807907104,
+   "median_cos": 1.0,
+   "frames_below_0.98": 0
+  },
+  "ORT CPU int8 (MatMul/Gemm, per-tensor), batch 1": {
+   "min_cos": 0.9687106609344482,
+   "median_cos": 0.9900809526443481,
+   "frames_below_0.98": 3
+  },
+  "ORT CPU int8 (MatMul/Gemm, per-tensor), batch 16": {
+   "min_cos": 0.9742686748504639,
+   "median_cos": 0.9882020950317383,
+   "frames_below_0.98": 6
+  },
+  "ORT CPU int8 per-channel, batch 1": {
+   "min_cos": 0.34401944279670715,
+   "median_cos": 0.42273783683776855,
+   "frames_below_0.98": 64
+  }
+ },
+ "ort_intra_op_threads_default": 0,
+ "text_parity_open_clip_vs_hf": {
+  "a teddy bear": 1.0,
+  "a whiteboard": 0.9999999403953552,
+  "a computer monitor on a desk": 1.0
+ }
+}

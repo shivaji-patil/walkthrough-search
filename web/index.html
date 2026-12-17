@@ -72,7 +72,7 @@ footer{border-top:2px solid var(--ink);font-size:14px;color:var(--mute)}
 <body>
 <header class="band"><div class="wrap">
 <h1 id="finding">Walkthrough Search: indoor camera paths from video, and search by description</h1>
-<p class="lede" id="lede">Structure-from-motion on TUM RGB-D indoor walkthroughs, scored against motion-capture ground truth with a pass/fail rule committed before the first run. The same CLIP index that finds loop closures also answers text queries and pins each hit to where it was taken.</p>
+<p class="lede" id="lede">Structure-from-motion on TUM RGB-D indoor walkthroughs, scored against motion-capture ground truth with a pass/fail rule committed before the first run. The same CLIP index that finds loop closures also answers text queries; a hit on a registered keyframe is shown where it was taken.</p>
 <div class="figs" id="figs"></div>
 <div class="app">
   <div class="stagebox">
@@ -84,7 +84,7 @@ footer{border-top:2px solid var(--ink);font-size:14px;color:var(--mute)}
     <div class="chips"><button class="tog" id="errtog" aria-pressed="false">Colour path by error</button><button class="tog" id="resetv">Reset view</button></div>
   </div>
   <aside class="side">
-    <label for="q"><b>Search every frame</b></label>
+    <label for="q"><b>Search every keyframe</b></label>
     <input id="q" type="search" placeholder="e.g. a teddy bear" autocomplete="off">
     <p class="note" id="qnote">Loading the text model…</p>
     <div class="chips" id="chips"></div>
@@ -123,7 +123,7 @@ footer{border-top:2px solid var(--ink);font-size:14px;color:var(--mute)}
     <p><b>Limits.</b> Public benchmark data, offline batch SfM, not a real-time SLAM system. Monocular, so scale comes from the alignment, not the method. Search hit rate is judged by eye on a fixed query list.</p>
   </div>
 </div></section>
-<footer class="band"><div class="wrap"><p>Data: TUM RGB-D benchmark (Sturm et al., IROS 2012). Model: OpenAI CLIP ViT-B/32. Code, criteria and full logs are in the repository.</p></div></footer>
+<footer class="band"><div class="wrap"><p>Data: TUM RGB-D benchmark (Sturm et al., IROS 2012). Model: OpenAI CLIP ViT-B/32. Code, criteria and per-run reports are in the repository; run.sh writes the full logs.</p></div></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
@@ -154,7 +154,7 @@ function initThree(){
 }
 function clearLayer(k){ const o=R3.layers[k]; if(o){ R3.world.remove(o); o.traverse(x=>{x.geometry&&x.geometry.dispose();x.material&&x.material.dispose()}); delete R3.layers[k]; } }
 function line(pts, color){ const g=new THREE.BufferGeometry().setFromPoints(pts.map(p=>new THREE.Vector3(...p))); return new THREE.Line(g,new THREE.LineBasicMaterial({color})); }
-function errColor(e){ const t=Math.min(1,(e??0)/10); return new THREE.Color().setHSL(0.5-0.5*t,0.75,0.55); }
+function errColor(e){ if(e==null) return new THREE.Color(0xffffff); const t=Math.min(1,e/10); return new THREE.Color().setHSL(0.5-0.5*t,0.75,0.55); }
 
 async function showSeq(seq){
   st.cur = seq;
@@ -175,11 +175,16 @@ async function showSeq(seq){
   resetView(); drawHits();
 }
 function drawEst(){
-  clearLayer('est'); const sc=st.scenes[st.cur]; const reg=sc.frames.filter(f=>f.p);
-  if(reg.length<2) return;
-  const g=new THREE.BufferGeometry().setFromPoints(reg.map(f=>new THREE.Vector3(...f.p)));
-  if(st.errMode){ const c=new Float32Array(reg.length*3); reg.forEach((f,i)=>errColor(f.e).toArray(c,i*3)); g.setAttribute('color',new THREE.BufferAttribute(c,3)); }
-  R3.layers.est = new THREE.Line(g,new THREE.LineBasicMaterial(st.errMode?{vertexColors:true}:{color:0x3fb6c0})); R3.world.add(R3.layers.est);
+  clearLayer('est'); const sc=st.scenes[st.cur];
+  // one line per run of consecutive registered keyframes: an unregistered stretch is left as a gap
+  const runs=[]; let cur=[]; sc.frames.forEach(f=>{ if(f.p) cur.push(f); else if(cur.length){ runs.push(cur); cur=[]; } }); if(cur.length) runs.push(cur);
+  const grp=new THREE.Group();
+  runs.filter(r=>r.length>=2).forEach(reg=>{
+    const g=new THREE.BufferGeometry().setFromPoints(reg.map(f=>new THREE.Vector3(...f.p)));
+    if(st.errMode){ const c=new Float32Array(reg.length*3); reg.forEach((f,i)=>errColor(f.e).toArray(c,i*3)); g.setAttribute('color',new THREE.BufferAttribute(c,3)); }
+    grp.add(new THREE.Line(g,new THREE.LineBasicMaterial(st.errMode?{vertexColors:true}:{color:0x3fb6c0})));
+  });
+  R3.layers.est = grp; R3.world.add(grp);
 }
 function resetView(){
   if(!R3) return; const box=new THREE.Box3().setFromObject(R3.layers.gt); box.applyMatrix4(R3.world.matrixWorld);
@@ -294,7 +299,7 @@ async function start(){
   $('#chips').innerHTML=st.idx.queries.slice(0,st.idx.fixed_queries).map(q=>`<button>${esc(q.q)}</button>`).join('');
   document.querySelectorAll('#chips button').forEach(b=>b.onclick=()=>{ $('#q').value=b.textContent; runQuery(b.textContent); });
   $('#q').addEventListener('keydown',e=>{ if(e.key==='Enter') runQuery(e.target.value); });
-  $('#errtog').onclick=e=>{ st.errMode=!st.errMode; e.target.setAttribute('aria-pressed',st.errMode); e.target.textContent=st.errMode?'Error colour: teal 0 cm → red 10 cm':'Colour path by error'; drawEst(); };
+  $('#errtog').onclick=e=>{ st.errMode=!st.errMode; e.target.setAttribute('aria-pressed',st.errMode); e.target.textContent=st.errMode?'Error colour: teal 0 cm → red 10 cm, white = no ground truth':'Colour path by error'; drawEst(); };
   $('#resetv').onclick=resetView;
   const first = st.idx.sequences.find(s=>s.seq.includes('long_office')) || st.idx.sequences[0];
   await showSeq(first.seq);

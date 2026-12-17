@@ -1,6 +1,6 @@
 # Results
 
-Criteria: [eval/CRITERIA.md](../eval/CRITERIA.md) (committed before any run).
+Criteria: [eval/CRITERIA.md](../../eval/CRITERIA.md) (committed before any run).
 
 | Sequence | Keyframes | Registered | ATE RMSE | ATE median | Rot RMSE | GT path | Models | Loop pairs | Time | Verdict |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -8,7 +8,7 @@ Criteria: [eval/CRITERIA.md](../eval/CRITERIA.md) (committed before any run).
 | freiburg1_desk2 | 220 | 100% | 7.3 cm | 5.2 cm | 6.0° | 9.8 m | 1 | 502 | 81 s | **DEGRADED** |
 | freiburg1_room | 445 | 64% | 6.7 cm | 4.6 cm | 6.6° | 15.9 m | 7 | 809 | 243 s | **FAIL** |
 | freiburg2_xyz | 239 | 100% | 0.8 cm | 0.5 cm | 1.7° | 7.2 m | 1 | 627 | 666 s | **PASS** |
-| freiburg3_long_office_household | 256 | 100% | 1.3 cm | 1.1 cm | 0.8° | 21.9 m | 1 | 236 | 103 s | **PASS** |
+| freiburg3_long_office_household | 256 | 100% | 1.3 cm | 1.1 cm | 0.7° | 21.9 m | 1 | 236 | 103 s | **PASS** |
 
 ![trajectories](trajectories.png)
 
@@ -24,7 +24,7 @@ All 1307 keyframes pooled across sequences, split into thirds per score.
 | middle third | 141–243 | 435 | 91% | 2.8 cm |
 | highest third | 243–725 | 436 | 97% | 0.8 cm |
 
-Claim 'low blur hurts SfM' (worse on both registration and error): **SUPPORTED**
+Claim 'low sharpness hurts SfM' (worse on both registration and error): **SUPPORTED**
 
 ### Texture (FAST corners; low = blank surface)
 

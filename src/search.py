@@ -17,7 +17,7 @@ import embed
 import tum
 
 ROOT = Path(__file__).resolve().parents[1]
-RES, DATA = ROOT / "results" / os.environ.get("WS_RUN", ""), ROOT / "data"
+RES, DATA = ROOT / "results" / os.environ.get("WS_RUN", "v2"), ROOT / "data"
 
 
 def load_index():

@@ -27,7 +27,9 @@ def umeyama(src: np.ndarray, dst: np.ndarray) -> tuple[float, np.ndarray, np.nda
 
 
 def quat_to_R(q) -> np.ndarray:
-    x, y, z, w = q
+    # TUM quaternions are rounded to 4 decimals (|q| = 1 +- 1e-4). Normalise first: otherwise
+    # trace(dR) can exceed 3, the clip below turns small rotation errors into exactly 0 deg.
+    x, y, z, w = np.asarray(q, float) / np.linalg.norm(q)
     return np.array([[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
                      [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
                      [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]])

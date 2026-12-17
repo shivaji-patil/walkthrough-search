@@ -1,0 +1,33 @@
+{
+ "pycolmap": "4.2.1",
+ "keyframes": 95,
+ "cases": [
+  {
+   "case": "OPENCV (k3 dropped), default limit",
+   "model": "OPENCV",
+   "max_extra_param": 1.0,
+   "camera_flagged_bogus": false,
+   "models": 1,
+   "registered_largest": 95,
+   "ate_rmse_cm": 2.38
+  },
+  {
+   "case": "FULL_OPENCV, default limit 1.0",
+   "model": "FULL_OPENCV",
+   "max_extra_param": 1.0,
+   "camera_flagged_bogus": true,
+   "models": 0,
+   "registered_largest": 0,
+   "ate_rmse_cm": null
+  },
+  {
+   "case": "FULL_OPENCV, limit raised to 2.0",
+   "model": "FULL_OPENCV",
+   "max_extra_param": 2.0,
+   "camera_flagged_bogus": false,
+   "models": 1,
+   "registered_largest": 95,
+   "ate_rmse_cm": 1.49
+  }
+ ]
+}

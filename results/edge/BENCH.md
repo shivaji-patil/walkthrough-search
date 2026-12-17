@@ -1,8 +1,8 @@
 # Edge speed: CLIP ViT-B/32 image encoder, batch 1, 224x224
 
-GPU: NVIDIA GeForce GTX 1080 Ti | CPU threads: 10 | ONNX Runtime 1.22.0
+GPU: NVIDIA GeForce GTX 1080 Ti | CPU threads: 10 (PyTorch; ONNX Runtime default = physical cores) | ONNX Runtime 1.22.0
 
-Budget: <= 50 ms/frame and min cosine to fp32 >= 0.98 on 64 real keyframes.
+Budget: <= 50 ms/frame and min cosine to fp32 >= 0.98. Times: warm median of the encoder on preprocessed input, batch 1. Cosine: 64 frames evenly spaced over all RGB frames, ORT in batches of 16 (batch-1 recheck on keyframes: checks/edge_checks.json).
 
 | Backend | Median | p90 | Min cosine vs fp32 | Model size | Pass |
 |---|---|---|---|---|---|

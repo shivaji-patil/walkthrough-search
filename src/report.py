@@ -41,9 +41,18 @@ def plot_trajectories(seqs: list[str]) -> None:
         if (out / "sim3.npy").exists():
             p = np.load(out / "sim3.npy")
             sc, R, t = p[0], p[1:10].reshape(3, 3), p[10:]
-            est = np.array([poses[k.name]["c"] for k in kfs if k.name in poses])
-            a = (sc * (R @ est.T)).T + t
-            ax.plot(a[:, 0], a[:, 1], color="#d9480f", lw=1.2, label="SfM (Sim3-aligned)")
+            # one line per run of consecutive registered keyframes: never draw across a gap
+            runs, cur = [], []
+            for k in kfs:
+                if k.name in poses:
+                    cur.append(poses[k.name]["c"])
+                elif cur:
+                    runs.append(cur); cur = []
+            if cur:
+                runs.append(cur)
+            for i, run in enumerate(runs):
+                a = (sc * (R @ np.array(run).T)).T + t
+                ax.plot(a[:, 0], a[:, 1], color="#d9480f", lw=1.2, label="SfM (Sim3-aligned)" if i == 0 else None)
         ev = json.loads((out / "eval.json").read_text())
         ate = f"{100 * ev['ate_rmse_m']:.1f} cm" if ev["ate_rmse_m"] is not None else "n/a"
         ax.set_title(f"{s}\n{ev['verdict']}  ATE {ate}  reg {100 * ev['reg_rate']:.0f}%", fontsize=9)
@@ -76,7 +85,7 @@ def main() -> None:
     plot_trajectories(seqs)
     plot_quality(frames)
 
-    L = ["# Results", "", "Criteria: [eval/CRITERIA.md](../eval/CRITERIA.md) (committed before any run).", "",
+    L = ["# Results", "", "Criteria: [eval/CRITERIA.md](../../eval/CRITERIA.md) (committed before any run).", "",
          "| Sequence | Keyframes | Registered | ATE RMSE | ATE median | Rot RMSE | GT path | Models | Loop pairs | Time | Verdict |",
          "|---|---|---|---|---|---|---|---|---|---|---|"]
     for e in evs:
@@ -100,7 +109,7 @@ def main() -> None:
         worse = (lo["reg_rate"] < hi["reg_rate"] and lo["median_err_cm"] is not None
                  and hi["median_err_cm"] is not None and lo["median_err_cm"] > hi["median_err_cm"])
         verdicts[key] = worse
-        L += ["", f"Claim 'low {key} hurts SfM' (worse on both registration and error): "
+        L += ["", f"Claim 'low {dict(blur='sharpness').get(key, key)} hurts SfM' (worse on both registration and error): "
               f"**{'SUPPORTED' if worse else 'NOT SUPPORTED'}**", ""]
     L += ["![error vs quality](error_vs_quality.png)", ""]
     (RES / "REPORT.md").write_text("\n".join(L))

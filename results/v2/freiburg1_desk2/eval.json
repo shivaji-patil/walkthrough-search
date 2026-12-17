@@ -5,7 +5,7 @@
  "reg_rate": 1.0,
  "ate_rmse_m": 0.07252544042463976,
  "ate_median_m": 0.0515852678977111,
- "rot_rmse_deg": 6.022826102530909,
+ "rot_rmse_deg": 6.027763793561706,
  "scale": 0.26809344037476973,
  "gt_path_len_m": 9.847008619558796,
  "verdict": "DEGRADED",
