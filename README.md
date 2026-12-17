@@ -144,6 +144,9 @@ Runtime on a 20-thread CPU with a GTX 1080 Ti: about 20 minutes for v2 and about
   not checked byte for byte against the official archives. The fr3 structure/texture
   sequences were not on the mirror, so the failure breakdown uses per-frame image scores instead.
 * The search hit rate is judged by one person on 12 queries.
+* `eval/CRITERIA.md` names ORB corners as the texture score. The code counts corners with
+  OpenCV's FAST detector (threshold 20), the corner detector ORB itself uses, and all reported
+  texture numbers come from FAST. The rule file was left unchanged so its commit date still holds.
 
 ## Next
 
