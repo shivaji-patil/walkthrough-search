@@ -30,7 +30,7 @@ v1 has 3 PASS and 2 FAIL. v2 has 3 PASS, 1 DEGRADED and 1 FAIL. Full tables:
 models. Each split happened at a stretch of fast motion where neighbouring keyframes, 0.2 s
 apart, no longer overlapped enough. v2 tracks corners with Lucas-Kanade and starts a new
 keyframe when the median flow passes 30 px, when fewer than 70% of the corners survive, or
-after 0.5 s. This doubled the keyframes on fr1 and halved them on the slow sequences.
+after 0.5 s. This gave 1.5–2.2 times as many keyframes on fr1 and 0.4–0.6 times as many on the slow sequences.
 fr1_desk2 now stays in one piece, but its drift is larger (7.3 cm). fr1_room is still broken.
 The easy sequences lost a little accuracy (desk 2.3 → 3.2 cm, long office 1.0 → 1.3 cm). It
 is a trade-off, not a free win.
@@ -44,6 +44,16 @@ is a trade-off, not a free win.
 
 Both claims ("blur hurts" and "blank surfaces hurt") meet the pre-set test: the worst third is
 worse on both registration and error.
+
+**Caveat: the pooled thirds mostly separate sequences.** 417 of the 436 blurriest frames come
+from the three fast-motion fr1 sequences, and the sharpest third is mostly fr2_xyz and fr3.
+So the pooled table largely restates "fr1 is hard". Split inside each sequence
+([results/v2/within_sequence.md](results/v2/within_sequence.md), `src/within_sequence.py`),
+the effect on registration remains where frames are lost: in fr1_room, 45% → 72% → 74% of
+frames register from blurriest to sharpest third (texture: 53% → 67% → 72%). The effect on
+error does not: fr1_room's median error is 4.2 → 4.6 → 5.1 cm, and in the sequences that
+register fully it changes by a few millimetres. The supported reading is that blur and blank
+surfaces cost registration; the pooled error trend is mainly a difference between sequences.
 
 ### Language search
 
@@ -108,6 +118,7 @@ video frames ─► keyframes (v1 fixed clock / v2 optical-flow motion)
 | `src/sfm.py` | Feature extraction, matching, incremental mapping |
 | `src/evaluate.py` | Sim(3) alignment, ATE, rotation error, verdict |
 | `src/report.py` | Per-run report, plots, failure breakdown |
+| `src/within_sequence.py` | Failure breakdown inside each sequence |
 | `src/search.py` | Text search CLI and contact sheets |
 | `src/bench_edge.py` | ONNX export, quantisation, latency benchmark |
 | `src/export_web.py` | Data for the web viewer |
@@ -127,7 +138,7 @@ uv pip install --python .venv/bin/python torch==2.7.1 torchvision==0.22.1 \
     repo_type='dataset', local_dir='data', allow_patterns=['*/rgb/*','*/rgb.txt','*/groundtruth.txt'])"
 ./run.sh v1 fixed && ./run.sh v2 adaptive
 (cd src && ../.venv/bin/python bench_edge.py && WS_RUN=v2 ../.venv/bin/python search.py --sheets ../eval/queries.txt \
-    && WS_RUN=v2 ../.venv/bin/python export_web.py)
+    && WS_RUN=v2 ../.venv/bin/python export_web.py && WS_RUN=v2 ../.venv/bin/python within_sequence.py)
 python3 -m http.server -d web 8000
 ```
 
