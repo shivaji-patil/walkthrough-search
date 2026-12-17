@@ -18,6 +18,7 @@ import pycolmap
 from PIL import Image
 
 import embed
+import judged
 import tum
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -98,7 +99,7 @@ def main() -> None:
     allq = queries + [q for q in EXTRA_QUERIES if q not in queries]
     qv = embed.embed_texts(allq)
     bench = json.loads((ROOT / "results" / "edge" / "bench.json").read_text()) if (ROOT / "results" / "edge" / "bench.json").exists() else None
-    hits = json.loads((RES / "search" / "judged.json").read_text()) if (RES / "search" / "judged.json").exists() else None
+    hits = judged.load_for_publish(RES / "search")  # None unless every judgement matches the current top-5
     base = {}
     if BASE != RES and BASE.exists():
         for p in sorted(BASE.iterdir()):

@@ -70,7 +70,8 @@ def run(seq_dir: Path, out: Path, period: float, window: int, keyframes: str = "
     info = {
         "sequence": seq_dir.name, "keyframe_mode": keyframes, "keyframes": len(kfs), "pairs": len(pairs), "loop_pairs": len(loops),
         "models": len(recs), "registered_largest": len(poses),
-        "registered_all_models": sum(r.num_reg_images() for r in recs.values()),
+        # unique image names: models can overlap, so summing num_reg_images() would double count
+        "registered_all_models": len({img.name for r in recs.values() for img in r.images.values() if img.has_pose}),
         "points3D": best.num_points3D() if best else 0,
         "mean_reproj_px": best.compute_mean_reprojection_error() if best else None,
         "seconds": round(time.time() - t0, 1),

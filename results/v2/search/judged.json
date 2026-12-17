@@ -16,5 +16,19 @@
   "a door": [false, "returns white sliding-door cabinets in fr1_room"],
   "a white wall": [false, "returns the same white cabinets: plain white surfaces are confused"]
  },
+ "judged_top5": {
+  "a computer monitor on a desk": [["freiburg2_xyz", "rgb/1311867288.285472.png"], ["freiburg2_xyz", "rgb/1311867284.149411.png"], ["freiburg2_xyz", "rgb/1311867288.785509.png"], ["freiburg2_xyz", "rgb/1311867286.185759.png"], ["freiburg2_xyz", "rgb/1311867287.755391.png"]],
+  "a keyboard": [["freiburg2_xyz", "rgb/1311867246.611125.png"], ["freiburg2_xyz", "rgb/1311867247.611460.png"], ["freiburg2_xyz", "rgb/1311867288.285472.png"], ["freiburg2_xyz", "rgb/1311867248.112183.png"], ["freiburg2_xyz", "rgb/1311867247.111215.png"]],
+  "a chair": [["freiburg1_room", "rgb/1305031929.033640.png"], ["freiburg1_room", "rgb/1305031929.101213.png"], ["freiburg1_room", "rgb/1305031926.501075.png"], ["freiburg1_room", "rgb/1305031928.769202.png"], ["freiburg1_room", "rgb/1305031951.268906.png"]],
+  "a teddy bear": [["freiburg3_long_office_household", "rgb/1341848016.053936.png"], ["freiburg3_long_office_household", "rgb/1341848017.790699.png"], ["freiburg3_long_office_household", "rgb/1341848016.554210.png"], ["freiburg1_room", "rgb/1305031925.169080.png"], ["freiburg1_room", "rgb/1305031925.769246.png"]],
+  "a plant": [["freiburg2_xyz", "rgb/1311867273.516690.png"], ["freiburg2_xyz", "rgb/1311867238.342532.png"], ["freiburg2_xyz", "rgb/1311867213.269223.png"], ["freiburg2_xyz", "rgb/1311867254.811574.png"], ["freiburg2_xyz", "rgb/1311867234.274294.png"]],
+  "a poster on the wall": [["freiburg1_room", "rgb/1305031929.469219.png"], ["freiburg1_room", "rgb/1305031929.569172.png"], ["freiburg1_room", "rgb/1305031930.533067.png"], ["freiburg1_room", "rgb/1305031930.601041.png"], ["freiburg1_room", "rgb/1305031929.669287.png"]],
+  "a coffee mug": [["freiburg2_xyz", "rgb/1311867197.732004.png"], ["freiburg2_xyz", "rgb/1311867192.099806.png"], ["freiburg2_xyz", "rgb/1311867191.563639.png"], ["freiburg2_xyz", "rgb/1311867198.267962.png"], ["freiburg3_long_office_household", "rgb/1341848044.705966.png"]],
+  "a whiteboard": [["freiburg1_room", "rgb/1305031926.833209.png"], ["freiburg1_room", "rgb/1305031926.769141.png"], ["freiburg1_room", "rgb/1305031927.101272.png"], ["freiburg1_room", "rgb/1305031926.901097.png"], ["freiburg1_room", "rgb/1305031927.033929.png"]],
+  "a bookshelf": [["freiburg1_desk2", "rgb/1305031526.807455.png"], ["freiburg3_long_office_household", "rgb/1341848051.238747.png"], ["freiburg3_long_office_household", "rgb/1341847991.246842.png"], ["freiburg1_desk2", "rgb/1305031539.707426.png"], ["freiburg3_long_office_household", "rgb/1341847994.333755.png"]],
+  "a cardboard box": [["freiburg1_desk2", "rgb/1305031532.439533.png"], ["freiburg3_long_office_household", "rgb/1341847991.246842.png"], ["freiburg3_long_office_household", "rgb/1341847989.302773.png"], ["freiburg3_long_office_household", "rgb/1341847989.802890.png"], ["freiburg3_long_office_household", "rgb/1341847990.742712.png"]],
+  "a door": [["freiburg1_room", "rgb/1305031938.836754.png"], ["freiburg1_room", "rgb/1305031938.936828.png"], ["freiburg1_room", "rgb/1305031938.900976.png"], ["freiburg1_room", "rgb/1305031938.700851.png"], ["freiburg1_room", "rgb/1305031938.769073.png"]],
+  "a white wall": [["freiburg1_room", "rgb/1305031939.069377.png"], ["freiburg1_room", "rgb/1305031938.936828.png"], ["freiburg1_room", "rgb/1305031939.001030.png"], ["freiburg1_room", "rgb/1305031929.033640.png"], ["freiburg1_room", "rgb/1305031938.836754.png"]]
+ },
  "notes": "Top-5 lists are often near-duplicate neighbouring frames; temporal non-maximum suppression would diversify them."
 }

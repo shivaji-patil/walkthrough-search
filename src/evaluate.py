@@ -73,6 +73,10 @@ def evaluate(out: Path) -> dict:
         res.update(ate_rmse_m=float(np.sqrt((err ** 2).mean())), ate_median_m=float(np.median(err)),
                    rot_rmse_deg=float(np.sqrt((np.array(rot_errs) ** 2).mean())), scale=float(s))
         np.save(out / "sim3.npy", np.concatenate([[s], R.ravel(), t]))
+    else:
+        # too few matched poses to align: drop any sim3.npy left by an earlier run, so that
+        # search/export_web/report do not silently use a stale alignment
+        (out / "sim3.npy").unlink(missing_ok=True)
     res["verdict"] = verdict(res["reg_rate"], res["ate_rmse_m"])
     res["sfm"] = info
     (out / "eval.json").write_text(json.dumps(res, indent=1))

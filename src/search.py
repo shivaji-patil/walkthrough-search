@@ -14,6 +14,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 import embed
+import judged
 import tum
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -73,6 +74,10 @@ if __name__ == "__main__":
             contact_sheet(q, hits, d / (q.replace(" ", "_") + ".jpg"))
         (d / "hits.json").write_text(json.dumps(allhits, indent=1))
         print(f"wrote {len(allhits)} contact sheets to {d}")
+        _, stale = judged.check(d)  # judged.json is hand-written and never written here
+        if stale:
+            print(f"WARNING: {len(stale)} hand judgement(s) in {d / 'judged.json'} no longer match the new top-5; "
+                  "judge the sheets again before export_web.py will publish them:\n" + "\n".join("  - " + s for s in stale))
     else:
         for h in search(a.query, a.k, rows, emb):
             print(f"{h['score']:.3f}  {h['seq']:<40} {h['name']}  pos={h['pos']}")

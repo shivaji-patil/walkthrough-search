@@ -6,7 +6,7 @@
  "loop_pairs": 809,
  "models": 7,
  "registered_largest": 285,
- "registered_all_models": 517,
+ "registered_all_models": 442,
  "points3D": 19054,
  "mean_reproj_px": 1.1030459183924,
  "seconds": 243.2
