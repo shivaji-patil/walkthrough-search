@@ -105,7 +105,7 @@ footer{border-top:2px solid var(--ink);font-size:14px;color:var(--mute)}
 <section class="band"><div class="wrap grid2">
   <div>
     <h2 id="brh">Where SfM loses frames</h2>
-    <p>Keyframes from all sequences, split into thirds by sharpness and by texture (FAST corners). The claim "blur and blank surfaces hurt" is only accepted if the worst third is worse on both registration and error.</p>
+    <p>Keyframes from all sequences, split into thirds by sharpness and by texture (FAST corners). The claim "blur and blank surfaces hurt" is only accepted if the worst third is worse on both registration and error. Pooled, the thirds mostly separate sequences: 417 of the 436 blurriest frames come from the fast fr1 sequences. Inside fr1_room, where frames are lost, registration still rises with sharpness (45% → 72% → 74%), but median error does not fall (4.2 → 4.6 → 5.1 cm). So blur and blank surfaces cost registration; the pooled error trend is mainly a difference between sequences.</p>
     <div class="scroll"><table id="brt"></table></div>
   </div>
 </div></section>
@@ -118,8 +118,8 @@ footer{border-top:2px solid var(--ink);font-size:14px;color:var(--mute)}
   </div>
   <div>
     <h2>Method and limits</h2>
-    <p>v2 picks keyframes by image motion: a new one when tracked corners move more than 30 px, fewer than 70% survive, or 0.5 s passes. v1 used a fixed 0.2 s clock and split the fast fr1 sequences into pieces; it is shown beside v2, scored by the same rule. COLMAP incremental SfM (pycolmap) with the published intrinsics held fixed; pairs are a 10-frame sequential window plus CLIP look-alikes more than 30 keyframes apart, as loop-closure candidates.</p>
-    <p><b>Calibration finding.</b> TUM's published fr1 model has k3 = 1.16. In COLMAP's FULL_OPENCV it registered 0 of 95 frames; the 4-term OPENCV model registered 95 of 95.</p>
+    <p>v2 picks keyframes by image motion: a new one when tracked corners move more than 30 px, fewer than 70% survive from one frame to the next, fewer than 20 are left, or 0.5 s passes. v1 took keyframes at least 0.2 s apart and split the fast fr1 sequences into pieces; it is shown beside v2, scored by the same rule. COLMAP incremental SfM (pycolmap) with the published intrinsics held fixed (k3 dropped, see below); pairs are a 10-frame sequential window plus CLIP look-alikes more than 30 keyframes apart, as loop-closure candidates.</p>
+    <p><b>Calibration finding.</b> TUM's published fr1 model has k3 = 1.16. In COLMAP's FULL_OPENCV it registered 0 of 95 frames, because COLMAP rejects any camera with a distortion parameter above its limit (max_extra_param, 1.0). The 4-term OPENCV model without k3 registered 95 of 95 at 2.4 cm; keeping k3 with the limit raised to 2.0 also registered 95 of 95, at 1.5 cm.</p>
     <p><b>Limits.</b> Public benchmark data, offline batch SfM, not a real-time SLAM system. Monocular, so scale comes from the alignment, not the method. Search hit rate is judged by eye on a fixed query list.</p>
   </div>
 </div></section>
